@@ -228,6 +228,40 @@
   color: inherit;
   font-size: 0.94rem;
 }
+
+.account-card .account-join-signup {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline;
+  margin: 0;
+  padding: 0 0 2px;
+  border: none;
+  border-block-end: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--teal);
+  font: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  line-height: inherit;
+  min-height: unset;
+  min-inline-size: 0;
+  cursor: pointer;
+  vertical-align: baseline;
+  text-align: start;
+}
+
+.account-card .account-join-signup:hover {
+  color: var(--ink);
+  border-block-end-color: currentColor;
+}
+
+.account-card .account-join-signup:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+  border-block-end-color: transparent;
+}
 .body-content {
   min-width: 0;
   container-type: inline-size;
@@ -371,6 +405,21 @@
     max-width: 100%;
   }
 }
+.account-signed-in-label {
+  margin: 0;
+  font-size: var(--type-small);
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.account-signed-in-label strong {
+  display: block;
+  margin-block-start: 0.2rem;
+  color: var(--ink);
+  font-weight: 650;
+}
+
 .account-password-field {
   position: relative;
   margin-top: 4px;

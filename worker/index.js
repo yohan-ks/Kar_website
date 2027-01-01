@@ -99,13 +99,39 @@ async function checkConnection(request, token) {
   return { country: edgeCountry, status: "unavailable" };
 }
 
-function pageBody(request, entry, country, connection) {
+async function signedInAccountForNav(request, env) {
+  const email = await accountLabel(request, env);
+  if (!email) return "";
+  try {
+    const lookup = await lookupIdentityUser(env, email);
+    if (lookup.available && lookup.isSubscribed === true) return "";
+  } catch {
+    // A signed-in account stays visible when the subscription check cannot be reached.
+  }
+  return email;
+}
+
+async function handleAccountApi(request, env) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return error(request, 405, "This request method is not allowed\n", { Allow: "GET, HEAD" });
+  }
+  const email = await signedInAccountForNav(request, env);
+  return loginJson(200, { email });
+}
+
+function pageBody(request, entry, country, connection, account = "", sessionOrigin = "") {
   if (request.method === "HEAD") return null;
   const body = decode(entry.content);
   const serveHints = entry.type.startsWith("text/html") && new URL(request.url).pathname === "/";
-  if (!country && !connection && !serveHints) return body;
+  if (!country && !connection && !serveHints && !account && !sessionOrigin) return body;
 
   let html = textDecoder.decode(body);
+  if (sessionOrigin) {
+    html = html.replace("</head>", `<meta name="karstation-session-origin" content="${escapeHtml(sessionOrigin)}"></head>`);
+  }
+  if (account) {
+    html = html.replace("</head>", `<meta name="karstation-account" content="${escapeHtml(account)}"></head>`);
+  }
   if (serveHints) html = html.replace("</head>", `${decoyHints}</head>`);
   if (country) {
     const locale = regionalEnglishLocale(country);
@@ -125,7 +151,7 @@ function matchesValidator(header, etag) {
   });
 }
 
-function serve(request, entry, connection) {
+function serve(request, entry, connection, account = "", sessionOrigin = "") {
   const isPage = entry.type.startsWith('text/html');
   const country = isPage ? connection?.country || countryFor(request) : "";
   const headers = {
@@ -141,7 +167,7 @@ function serve(request, entry, connection) {
   if (!isPage && matchesValidator(request.headers.get('If-None-Match'), entry.etag)) {
     return new Response(null, { status: 304, headers });
   }
-  return new Response(pageBody(request, entry, country, connection), { headers });
+  return new Response(pageBody(request, entry, country, connection, isPage ? account : "", isPage ? sessionOrigin : ""), { headers });
 }
 
 function error(request, status, message, extraHeaders) {
@@ -163,18 +189,46 @@ export default {
     if (path.length + url.search.length > maxRequestTargetLength) {
       return error(request, 414, "The request URL is too long\n");
     }
+    if (path === '/api/payments/start') return handleSubscriptionStartPayment(request, env);
+    if (path === '/api/payments/subscription-start') return handleSubscriptionStartPayment(request, env);
+    if (path === '/api/payments/dev-redirect') return handlePaymentDevRedirect(request, env);
+    if (path === '/api/payments/card-setup-return') return handleCardSetupReturn(request, env);
+    if (path === '/api/payments/confirmed') return handleConfirmPayment(request, env);
+    if (path === '/api/subscription/check-email') return handleSubscriptionCheckEmail(request, env);
+    if (path === '/api/subscription/status') return handleSubscriptionStatus(request, env);
+    if (path === '/api/subscription/complete-return') return handleSubscriptionCompleteReturn(request, env);
+    if (path === '/api/subscription/checkout-profile') return handleSubscriptionCheckoutProfile(request, env);
+    if (path === '/api/subscription/provision') return handleSubscriptionProvision(request, env);
+    if (path === '/api/subscription/portal') return handleSubscriptionPortal(request, env);
+    if (path === '/api/auth/account') return handleAccountApi(request, env);
+    if (path === '/api/auth/login') return handleCredentialLogin(request, env);
+    if (path === '/api/auth/signup') return handleCredentialSignup(request, env);
+    if (path === '/api/auth/abandon-signup') return handleAbandonSignup(request, env);
+    if (path === '/api/auth/keep-signup') return handleKeepSignup(request, env);
+    if (path === '/api/auth/business-request') return handleBusinessRequest(request, env);
+    if (path === '/api/auth/inspection-access') return handleInspectionAccess(request, env);
+    if (path === '/api/auth/session-handoff/issue') return handleSessionHandoffIssue(request, env);
+    if (path === '/api/auth/session-handoff') return handleSessionHandoff(request, env);
+    if (path === '/api/auth/google' || path === '/api/auth/google/callback' || path === '/api/auth/signout') {
+      return handleGoogleSignIn(request, env, url);
+    }
     const decoy = decoyRoutes.get(path);
     if (decoy) return respondToDecoy(request, decoy, env.DB, ctx);
     const entry = publicFiles.get(path);
+    if (env.DB || (path === '/unlock' && request.method === 'POST')) {
+      return enforceHumanGate(request, env, url, entry, securityHeaders)
+        .then(gate => gate || serveRoute(request, env, url, entry));
+    }
     return serveRoute(request, env, url, entry);
   },
 };
 
-function serveRoute(request, env, url, entry) {
+async function serveRoute(request, env, url, entry) {
   const path = url.pathname;
   if (request.method !== "GET" && request.method !== "HEAD") {
     return error(request, 405, "This request method is not allowed\n", { Allow: "GET, HEAD" });
   }
+  const account = entry?.type.startsWith("text/html") ? await signedInAccountForNav(request, env) : "";
   if (path === "/checkout") {
     return new Response(null, {
       status: 303,
@@ -184,14 +238,14 @@ function serveRoute(request, env, url, entry) {
   const token = env.IPINFO_TOKEN;
   if (entry) {
     if (request.method === "GET" && token && subscriptionPages.has(path)) {
-      return checkConnection(request, token).then(connection => serve(request, entry, connection));
+      return checkConnection(request, token).then(connection => serve(request, entry, connection, account, sessionAppOrigin(env)));
     }
-    return serve(request, entry);
+    return serve(request, entry, undefined, account, sessionAppOrigin(env));
   }
   const headers = {
     ...securityHeaders,
     'Content-Type': notFound.type,
     'Cache-Control': 'no-store',
   };
-  return new Response(pageBody(request, notFound, countryFor(request)), { status: 404, headers });
+  return new Response(pageBody(request, notFound, countryFor(request), undefined, account), { status: 404, headers });
 }

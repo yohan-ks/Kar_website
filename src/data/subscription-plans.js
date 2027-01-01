@@ -30,6 +30,13 @@ export const subscriptionPlans = {
 
 export const inspectionCentreBusinessType = "Inspection and certification centre";
 
+export const reviewBusinessTypes = [
+  "Parts manufacturer",
+  "Importer, supplier or distributor",
+  "Fleet operator",
+  "Other automotive business",
+];
+
 const sriLankaInspectionOffer = {
   name: "Inspection centre",
   includedTeamSize: 2,
@@ -85,6 +92,26 @@ export function monthlyPrice(plan, region, teamSize = plan.includedTeamSize) {
   const users = quoteQuantity(teamSize);
   const extraUsers = Math.max(0, users - plan.includedTeamSize);
   return (plan.prices[region] * 100 + extraUsers * extraUserCents(plan, region)) / 100;
+}
+
+export function subscriptionInvoiceAmounts(plan, region, teamSize, fairTradeDiscountCents = 0) {
+  const users = quoteQuantity(teamSize);
+  const basePlanCents = plan.prices[region] * 100;
+  const additionalUserCount = Math.max(0, users - plan.includedTeamSize);
+  const additionalUserRateCents = extraUserCents(plan, region);
+  const additionalUserTotalCents = additionalUserCount * additionalUserRateCents;
+  const discount = Math.max(0, Math.min(fairTradeDiscountCents, basePlanCents));
+  const discountedBasePlanCents = basePlanCents - discount;
+  const totalCents = discountedBasePlanCents + additionalUserTotalCents;
+  return {
+    basePlanCents,
+    fairTradeDiscountCents: discount,
+    discountedBasePlanCents,
+    additionalUserCount,
+    additionalUserRateCents,
+    additionalUserTotalCents,
+    totalCents,
+  };
 }
 
 export function quoteQuantity(value) {

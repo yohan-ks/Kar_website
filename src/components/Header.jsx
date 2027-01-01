@@ -3,6 +3,7 @@ import BrandWordmark from "./BrandWordmark.jsx";
 import { EnglishShortcut, useLocalizedMessage, useSiteCopy } from "./SiteLanguage.jsx";
 import { useSiteTheme } from "../site-theme.js";
 import { countryLanguageAction } from "../site-locale.js";
+import { checkoutLaterKey, readPendingCheckout } from "../checkout-cart.js";
 const pendingMenuKey = "karstation-mobile-menu-selection";
 const links = [
  ["Home","/","m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"],
@@ -57,12 +58,64 @@ function CountryBadge({ country }) {
  );
 }
 
+const planLabels = { starter: "Starter", growth: "Growth", enterprise: "Enterprise" };
+
 export default function Header({ route, country, inSubscriptionFlow }) {
  const { theme, toggle } = useSiteTheme();
  const rail = useRef(null);
  const trigger = useRef(null);
  const [open, setOpen] = useState(false);
  const [showSelection, setShowSelection] = useState(false);
+ const [pendingCheckout, setPendingCheckout] = useState(null);
+ const [cartOpen, setCartOpen] = useState(false);
+ const [account, setAccount] = useState("");
+
+ useEffect(() => {
+  function readCheckout() {
+   try { setPendingCheckout(readPendingCheckout()); }
+   catch { setPendingCheckout(null); }
+  }
+  readCheckout();
+  setAccount(document.querySelector('meta[name="karstation-account"]')?.content || "");
+  function readAccount() { setAccount(document.querySelector('meta[name="karstation-account"]')?.content || ""); }
+  function clearAccount() { setAccount(""); }
+  window.addEventListener("karstation-checkout-changed", readCheckout);
+  window.addEventListener("storage", readCheckout);
+  window.addEventListener("karstation-account-changed", readAccount);
+  window.addEventListener("karstation-account-cleared", clearAccount);
+  return () => {
+   window.removeEventListener("karstation-checkout-changed", readCheckout);
+   window.removeEventListener("storage", readCheckout);
+   window.removeEventListener("karstation-account-changed", readAccount);
+   window.removeEventListener("karstation-account-cleared", clearAccount);
+  };
+ }, []);
+
+ function resumeCheckout() {
+  const record = pendingCheckout || readPendingCheckout();
+  if (!record) {
+   setPendingCheckout(null);
+   setCartOpen(false);
+   return;
+  }
+  setCartOpen(false);
+  window.dispatchEvent(new CustomEvent("karstation-signup-resume", {
+   detail: { email: record.email, planId: record.planId, resumeAt: "checkout" },
+  }));
+ }
+
+ function clearCart() {
+  try {
+   localStorage.removeItem(checkoutLaterKey);
+   for (let index = sessionStorage.length - 1; index >= 0; index -= 1) {
+    const key = sessionStorage.key(index);
+    if (key?.startsWith("karstation-demo-checkout-paused:")) sessionStorage.removeItem(key);
+   }
+  } catch { /* Clearing still hides the cart when storage is blocked. */ }
+  setPendingCheckout(null);
+  setCartOpen(false);
+  window.location.replace("/api/auth/abandon-signup");
+ }
 
  useEffect(() => {
   let selected;
@@ -162,6 +215,28 @@ export default function Header({ route, country, inSubscriptionFlow }) {
   ))}
  </nav>
  <div className="header-controls">
+  {account && (
+   <div className="signed-in-controls">
+    <p className="signed-in-status" title={account}><strong>Signed in</strong><span>{account}</span></p>
+    <a className="button outline signed-in-logout" href="/api/auth/signout" onClick={() => {
+     try { localStorage.removeItem(checkoutLaterKey); } catch { /* Sign-out still continues. */ }
+    }}>Log out</a>
+   </div>
+  )}
+  {pendingCheckout && (
+   <div className="cart-control">
+    <button type="button" className="theme-toggle checkout-resume" aria-label="Open checkout cart" title="Checkout cart" aria-expanded={cartOpen} aria-controls="checkout-cart" onClick={() => setCartOpen(openCart => !openCart)}>
+     <Icon path="M6 6h15l-1.5 9h-12L6 6Zm0 0L5 3H2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" />
+    </button>
+    {cartOpen && (
+     <div id="checkout-cart" className="cart-panel" role="region" aria-label="Checkout cart">
+      <p>{planLabels[pendingCheckout.planId] || "Subscription"} checkout for {pendingCheckout.email} is saved.</p>
+      <button type="button" className="button" onClick={resumeCheckout}>Continue checkout</button>
+      <button type="button" className="button outline" onClick={clearCart}>Clear cart</button>
+     </div>
+    )}
+   </div>
+  )}
   <button type="button" className="theme-toggle" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={toggle}>
    <Icon path={theme === "dark"
     ? "M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z"

@@ -150,6 +150,12 @@
     "component": "AccountSignupPage"
   },
   {
+    "path": "/account/payment-success/",
+    "title": "Payment successful | KARSTATION",
+    "head": "<meta charset=\"utf-8\"><meta name=\"referrer\" content=\"no-referrer\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><meta name=\"karstation-session-origin\" content=\"https://qa.vendor.karstation.com\"><title>Payment successful | KARSTATION</title><meta name=\"description\" content=\"KARSTATION payment confirmation.\"><meta name=\"robots\" content=\"noindex,nofollow\"><link rel=\"canonical\" href=\"https://karstation.com/account/payment-success/\"><meta name=\"theme-color\" content=\"#07111f\">",
+    "component": "PaymentSuccessPage"
+  },
+  {
     "path": "/404.html",
     "title": "Page not found | KARSTATION",
     "head": "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><title>Page not found | KARSTATION</title>",

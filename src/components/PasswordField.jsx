@@ -4,16 +4,21 @@ import { useSiteCopy } from "./SiteLanguage.jsx";
 const passwordMinimum = 15;
 const passwordMaximum = 128;
 
-export default function PasswordField({ label, name, sample }) {
+export default function PasswordField({ label, name, sample, value, onChange, autoComplete }) {
   const id = useId();
   const [visible, setVisible] = useState(false);
   const { copy } = useSiteCopy();
+  const readOnlySample = Boolean(sample) && value === undefined;
+  const inputValue = readOnlySample ? sample : (value ?? "");
   return (
     <div>
       <label htmlFor={id}>{label}</label>
       <div className="account-password-field">
-        <input id={id} name={name} type={visible ? "text" : "password"} autoComplete={sample ? "off" : "new-password"}
-          value={sample} readOnly={Boolean(sample)} minLength={passwordMinimum} maxLength={passwordMaximum} required={!sample} />
+        <input id={id} name={name} type={visible ? "text" : "password"}
+          autoComplete={autoComplete || (readOnlySample ? "off" : "new-password")}
+          value={inputValue} readOnly={readOnlySample}
+          onChange={onChange}
+          minLength={passwordMinimum} maxLength={passwordMaximum} required={!readOnlySample} />
         <button className="password-toggle" type="button" aria-controls={id}
           aria-label={copy(visible ? "Hide {field}" : "Show {field}", { field: label })}
           onClick={() => setVisible(value => !value)}>

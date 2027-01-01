@@ -23,6 +23,7 @@ import PrivacyPage from "./pages/PrivacyPage.jsx";
 import AccountLoginPage from "./pages/AccountLoginPage.jsx";
 import AccountResetPage from "./pages/AccountResetPage.jsx";
 import AccountSignupPage from "./pages/AccountSignupPage.jsx";
+import PaymentSuccessPage from "./pages/PaymentSuccessPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 export const pages = {
   "/solutions/workshop-management/": SolutionsWorkshopManagementPage,
@@ -53,5 +54,6 @@ export const pages = {
   "/account/login/": AccountLoginPage,
   "/account/reset/": AccountResetPage,
   "/account/signup/": AccountSignupPage,
+  "/account/payment-success/": PaymentSuccessPage,
   "/404.html": NotFoundPage,
 };

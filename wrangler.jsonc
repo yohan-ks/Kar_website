@@ -1,0 +1,111 @@
+{
+  "name": "karstation-website",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2025-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "IDENTITY_LOOKUP_HOST": "qa.vendor.karstation.com",
+    "IDENTITY_LOOKUP_PORT": "443",
+    "IDENTITY_LOOKUP_PATH": "/api/v1/identity-service/public/users/lookup",
+    "IDENTITY_LOGIN_PATH": "/api/v1/identity-service/public/auth/login",
+    "IDENTITY_SIGNUP_PATH": "/api/v1/identity-service/public/auth/sign-up",
+    "IDENTITY_SESSION_PATH": "/api/v1/identity-service/public/auth/session",
+    "IDENTITY_BUSINESS_REQUEST_PATH": "/api/v1/identity-service/public/auth/business-request",
+    "IDENTITY_INSPECTION_ACCESS_PATH": "/api/v1/identity-service/public/auth/inspection-access",
+    "IDENTITY_ABANDON_SIGNUP_PATH": "/api/v1/identity-service/public/auth/abandon-signup",
+    "IDENTITY_SUBSCRIPTION_PROFILE_PATH": "/api/v1/identity-service/public/auth/subscription-profile",
+    "IDENTITY_WEBSITE_SUBSCRIPTION_PROVISION_PATH": "/api/v1/identity-service/public/auth/website-subscription-provision",
+    "SESSION_APP_ORIGIN": "https://qa.vendor.karstation.com",
+    "PAYMENT_SUCCESS_ORIGIN": "https://karstation.com",
+    "GOOGLE_CALLBACK_ORIGIN": "https://karstation.com/api/auth/google/callback"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "karstation-site-security",
+      "database_id": "694a4029-0eb7-4bb9-8444-daa647ab2b9a",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "env": {
+    "local": {
+      "name": "karstation-website-local",
+      "vars": {
+        "IDENTITY_LOOKUP_HOST": "qa.vendor.karstation.com",
+        "IDENTITY_LOOKUP_PORT": "443",
+        "IDENTITY_LOOKUP_PATH": "/api/v1/identity-service/public/users/lookup",
+        "IDENTITY_LOGIN_PATH": "/api/v1/identity-service/public/auth/login",
+        "IDENTITY_SIGNUP_PATH": "/api/v1/identity-service/public/auth/sign-up",
+        "IDENTITY_SESSION_PATH": "/api/v1/identity-service/public/auth/session",
+        "IDENTITY_BUSINESS_REQUEST_PATH": "/api/v1/identity-service/public/auth/business-request",
+        "IDENTITY_INSPECTION_ACCESS_PATH": "/api/v1/identity-service/public/auth/inspection-access",
+        "IDENTITY_ABANDON_SIGNUP_PATH": "/api/v1/identity-service/public/auth/abandon-signup",
+        "IDENTITY_SUBSCRIPTION_PROFILE_PATH": "/api/v1/identity-service/public/auth/subscription-profile",
+        "IDENTITY_WEBSITE_SUBSCRIPTION_PROVISION_PATH": "/api/v1/identity-service/public/auth/website-subscription-provision",
+        "SESSION_APP_ORIGIN": "https://qa.vendor.karstation.com",
+        "PAYMENT_SUCCESS_ORIGIN": "https://karstation.com",
+        "PAYMENT_DEV_STUB": "false",
+        "PAYMENT_SERVICE_URL": "https://qa.vendor.karstation.com",
+        "WEBSITE_CHECKOUT_SUCCESS_URL": "",
+        "IDENTITY_DEV_STUB": "false",
+        "SESSION_HANDOFF_SECONDS": "900",
+        "SESSION_HANDOFF_BROKER_URL": "https://karstation-website.karstation-site.workers.dev",
+        "GOOGLE_CALLBACK_ORIGIN": "http://127.0.0.1:5173/api/auth/google/callback"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "karstation-site-security",
+          "database_id": "694a4029-0eb7-4bb9-8444-daa647ab2b9a",
+          "migrations_dir": "drizzle",
+          "remote": true
+        }
+      ]
+    },
+    "dev": {
+      "name": "karstation-website-dev",
+      "vars": {
+        "IDENTITY_LOOKUP_HOST": "vendor.dev.karstation.com",
+        "IDENTITY_LOOKUP_PORT": "443",
+        "SESSION_APP_ORIGIN": "https://vendor.dev.karstation.com"
+      }
+    },
+    "qa": {
+      "name": "karstation-website",
+      "workers_dev": true,
+      "vars": {
+        "IDENTITY_LOOKUP_HOST": "qa.vendor.karstation.com",
+        "IDENTITY_LOOKUP_PORT": "443",
+        "IDENTITY_LOOKUP_PATH": "/api/v1/identity-service/public/users/lookup",
+        "IDENTITY_LOGIN_PATH": "/api/v1/identity-service/public/auth/login",
+        "IDENTITY_SIGNUP_PATH": "/api/v1/identity-service/public/auth/sign-up",
+        "IDENTITY_SESSION_PATH": "/api/v1/identity-service/public/auth/session",
+        "IDENTITY_BUSINESS_REQUEST_PATH": "/api/v1/identity-service/public/auth/business-request",
+        "IDENTITY_INSPECTION_ACCESS_PATH": "/api/v1/identity-service/public/auth/inspection-access",
+        "IDENTITY_ABANDON_SIGNUP_PATH": "/api/v1/identity-service/public/auth/abandon-signup",
+        "IDENTITY_SUBSCRIPTION_PROFILE_PATH": "/api/v1/identity-service/public/auth/subscription-profile",
+        "IDENTITY_WEBSITE_SUBSCRIPTION_PROVISION_PATH": "/api/v1/identity-service/public/auth/website-subscription-provision",
+        "SESSION_APP_ORIGIN": "https://qa.vendor.karstation.com",
+        "GOOGLE_CALLBACK_ORIGIN": "https://karstation.com/api/auth/google/callback",
+        "PAYMENT_SUCCESS_ORIGIN": "https://karstation.com"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "karstation-site-security",
+          "database_id": "694a4029-0eb7-4bb9-8444-daa647ab2b9a",
+          "migrations_dir": "drizzle"
+        }
+      ]
+    },
+    "prod": {
+      "name": "karstation-website-prod",
+      "vars": {
+        "IDENTITY_LOOKUP_HOST": "vendor.karstation.com",
+        "IDENTITY_LOOKUP_PORT": "443",
+        "SESSION_APP_ORIGIN": "https://vendor.karstation.com"
+      }
+    }
+  }
+}

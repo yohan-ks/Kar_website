@@ -1,1 +1,69 @@
-{"version":"7","dialect":"sqlite","entries":[{"idx":0,"version":"6","when":1795910400000,"tag":"0000_human_access","breakpoints":true},{"idx":1,"version":"6","when":1795996800000,"tag":"0001_human_checkpoint_grants","breakpoints":true},{"idx":2,"version":"6","when":1796083200000,"tag":"0002_api_decoy_counts","breakpoints":true}]}
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1795910400000,
+      "tag": "0000_human_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795996800000,
+      "tag": "0001_human_checkpoint_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796083200000,
+      "tag": "0002_api_decoy_counts",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796169600000,
+      "tag": "0003_google_sso",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796256000000,
+      "tag": "0004_session_handoffs",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796342400000,
+      "tag": "0005_subscription_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796428800000,
+      "tag": "0006_signup_password_sealed",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796515200000,
+      "tag": "0007_session_handoff_redeemed",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796601600000,
+      "tag": "0008_subscription_checkout_step",
+      "breakpoints": true
+    }
+  ]
+}

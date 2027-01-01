@@ -60,11 +60,16 @@
   }
   header .nav > .brand {
     grid-area: 1 / 1;
+    justify-self: start;
     margin-inline-start: .75rem;
+    z-index: 1;
   }
   header .nav > .header-controls {
     grid-area: 1 / 1;
+    justify-self: end;
     margin-inline-end: .5rem;
+    z-index: 2;
+    max-inline-size: calc(var(--left-panel) - 1.5rem);
   }
   header .nav > #navigation {
     grid-area: 1 / 2;

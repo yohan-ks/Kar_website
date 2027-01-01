@@ -1,0 +1,1 @@
+ALTER TABLE session_handoffs ADD COLUMN redeemed_at INTEGER;
