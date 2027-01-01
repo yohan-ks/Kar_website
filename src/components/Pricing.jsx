@@ -77,9 +77,6 @@ export default function Pricing({ page = false, headingAs = page ? "h1" : "h2" }
             );
           })}
         </div>
-        <p className="fine">
-          All prices are in US dollars. <a className="text-link" href="/terms/?section=usage#usage-allowances">See usage allowances and charges in the Terms and Conditions</a>.
-        </p>
         {page && (
           <p className="fine">
             Need a specific feature, such as supplier quote comparison? <a className="text-link" href="/contact/?type=general">Ask about plans</a>.

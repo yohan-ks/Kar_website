@@ -1,0 +1,1 @@
+ALTER TABLE subscription_accounts ADD COLUMN signup_password_sealed TEXT NOT NULL DEFAULT '';

@@ -125,16 +125,22 @@ for route in sorted(assets.paths):
 
 country_languages = json.loads((R / 'src/data/country-languages.json').read_text(encoding='utf-8'))
 english_main_countries = [country for country, languages in country_languages.items() if languages and languages[0] == 'en']
+unlock_style = (R / 'worker/unlock.css').read_text(encoding='utf-8')
+unlock_style_hash = b64encode(sha384(unlock_style.encode('utf-8')).digest()).decode('ascii')
 entrypoint = D / 'server/index.js'
 entrypoint.parent.mkdir(exist_ok=True)
 entrypoint.write_text(
     f'const browserPolicy = {json.dumps(BROWSER_POLICY)};\n'
     f'const englishMainCountries = new Set({json.dumps(english_main_countries)});\n'
+    f'const unlockStyle = {json.dumps(unlock_style)};\n'
+    f'const unlockStyleHash = {json.dumps(unlock_style_hash)};\n'
     f'const signupOrigin = {json.dumps(signup_origin)};\n'
     f'const files = {json.dumps(entries, separators=(",", ":"))};\n'
     f'const routes = {json.dumps(list(routes.items()), separators=(",", ":"))};\n'
     'const publicFiles = new Map(routes.map(([route, index]) => [route, files[index]]));\n'
     f'const notFound = {json.dumps(encode(error_page))};\n'
+    + (R / 'worker/human-gate.js').read_text(encoding='utf-8') + '\n'
+    + (R / 'worker/google-sso.js').read_text(encoding='utf-8') + '\n'
     + (R / 'worker/index.js').read_text(encoding='utf-8'),
     encoding='utf-8',
 )

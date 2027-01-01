@@ -7,6 +7,7 @@ import "./styles/icounter.css";
 import "./styles/subscription-checkout.css";
 import "./styles/workshop-showcase.css";
 import "./styles/responsive-shell.css";
+import "./styles/account-toast.css";
 import { initializeTheme } from "./site-theme.js";
 
 initializeTheme();

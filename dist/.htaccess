@@ -1,0 +1,31 @@
+# KARSTATION — static site + PHP /api shim (new React build).
+# Place in public_html/karstation.com/.htaccess (site document root).
+
+Options -MultiViews
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# Force HTTPS
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Misconfigured Paycorp return: /karstation.com/api/... → /api/...
+RewriteRule ^karstation\.com/(.*)$ /$1 [R=302,L,QSA]
+
+# All /api/* → PHP gateway (subscriptions/quote is POST only; use /api/config in browser to test GET)
+RewriteRule ^api/?$ api/index.php [L,QSA]
+RewriteRule ^api/ api/index.php [L,QSA]
+
+# React SPA (do not rewrite real files or /api/)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_authz_core.c>
+  <Files "config.php">
+    Require all denied
+  </Files>
+</IfModule>

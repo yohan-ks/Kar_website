@@ -1,0 +1,6 @@
+# Block direct download of secrets (config is loaded only by index.php).
+<IfModule mod_authz_core.c>
+  <Files "config.php">
+    Require all denied
+  </Files>
+</IfModule>

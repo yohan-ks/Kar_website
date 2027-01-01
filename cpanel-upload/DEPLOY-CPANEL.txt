@@ -1,0 +1,27 @@
+KARSTATION cpanel-upload → public_html (classic copy-paste)
+
+1. Upload ALL files in this folder into public_html/karstation.com (index.html and assets/ at site root).
+2. api/config.php is already filled from your local env (production URLs). Edit on server if needed.
+3. FULL signup/checkout needs /api logic. This bundle includes a small PHP shim that:
+   - serves GET /api/config
+   - proxies other /api/* to GATEWAY_PROXY_URL if you set it in api/config.php
+   Without a gateway proxy OR Application Manager Node app, signup quotes will not work.
+
+3. api/ includes PHP handlers for /api/config, /api/subscriptions/quote, checkout, and payment-start.
+   Upload the whole api/ folder (index.php + lib/).
+
+4. Disable Application Manager if you serve only from public_html (one method).
+
+5. reCAPTCHA: in Google Cloud add karstation.com and www.karstation.com to allowed domains.
+
+6. For payment step after signup set SUBSCRIPTION_CHECKOUT_VENDOR_ID in config.php if QA provides one.
+
+Rebuild locally: node scripts/package-cpanel-upload.mjs
+
+Google sign-in on karstation.com (production):
+- The site uses https://karstation.com/api/auth/google/callback but the Worker must use the
+  same redirect_uri when exchanging the authorization code with Google.
+- On Cloudflare Workers & Pages → karstation-website → Settings → Variables, set:
+  GOOGLE_CALLBACK_ORIGIN = https://karstation.com/api/auth/google/callback
+  (Or deploy: npx wrangler login && npx wrangler deploy --env qa)
+- Re-upload api/index.php so the PHP gateway sends X-Google-Callback-Origin and X-Forwarded-Host.

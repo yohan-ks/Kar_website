@@ -44,6 +44,7 @@ for (const route of routes) {
     head +
     '<meta name="karstation-country" content="">' +
     '<meta name="karstation-subscription-status" content="unchecked">' +
+    '<meta name="karstation-session-origin" content="https://qa.vendor.karstation.com">' +
     '<link rel="preload" href="/assets/noto-sans-sinhala.woff2" as="font" type="font/woff2" crossorigin>' +
     css +
     '</head><body><div id="root">' +

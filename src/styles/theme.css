@@ -11,6 +11,80 @@
     gap: var(--header-control-gap);
   }
 
+  .nav:has(.checkout-resume),
+  .nav:has(.signed-in-controls) {
+    --header-controls-width: calc(5 * var(--touch-target) + 12rem + 4 * var(--header-control-gap));
+    --header-side-width: max(var(--header-controls-width), var(--header-logo-width));
+  }
+
+  .signed-in-controls {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 1.4vw, 1.125rem);
+    min-inline-size: 0;
+    max-inline-size: min(100%, 18rem);
+  }
+
+  .signed-in-status {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 11rem;
+    margin: 0;
+    font-size: 0.72rem;
+    line-height: 1.15;
+  }
+
+  .signed-in-status strong,
+  .signed-in-status span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .signed-in-logout {
+    flex: none;
+    min-height: 2.25rem;
+    min-inline-size: 0;
+    padding-inline: 0.75rem;
+    white-space: nowrap;
+  }
+
+  /* Account rail shows sign-in state; keep the header from crowding nav links. */
+  @media screen and (min-width: 900px) {
+    .header-controls .signed-in-controls {
+      display: none;
+    }
+
+    .nav:has(.signed-in-controls) {
+      --header-controls-width: calc(3 * var(--touch-target) + 2 * var(--header-control-gap));
+    }
+  }
+
+  .cart-control {
+    position: relative;
+  }
+
+  .cart-panel {
+    position: absolute;
+    z-index: 30;
+    inset-block-start: calc(100% + 0.4rem);
+    inset-inline-end: 0;
+    display: grid;
+    gap: 0.6rem;
+    width: 14rem;
+    padding: 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 12px 30px #14233b29;
+  }
+
+  .cart-panel p {
+    margin: 0;
+  }
+
   .theme-toggle,
   .english-shortcut {
     display: grid;

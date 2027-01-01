@@ -17,30 +17,30 @@ export function DemoInvoice({ plan, country, teamSize, total, offer, basePlanCen
           <span>Inspection centre discount</span><span className="demo-invoice-discount">−{usd(offer.monthlyDiscountCents)}</span>
         </>}
         {!offer && <>
-          {fairTradeDiscountCents > 0 ? <>
+          {(fairTradeDiscountCents ?? 0) > 0 ? <>
             <span>Plan fee before discount</span><span>{usd(basePlanCents)}</span>
             <span>Fair Trade Auto discount · FTADC26</span><span className="demo-invoice-discount">−{usd(fairTradeDiscountCents)}</span>
             <span>Discounted plan fee</span><span>{usd(discountedBasePlanCents)}</span>
-          </> : <><span>Plan fee</span><span>{usd(basePlanCents)}</span></>}
-          {additionalUserCount > 0 && <>
+          </> : <><span>Plan fee</span><span>{usd(basePlanCents ?? 0)}</span></>}
+          {(additionalUserCount ?? 0) > 0 && <>
             <span>Additional users ({additionalUserCount} × {usd(additionalUserRateCents)})</span>
             <span>{usd(additionalUserTotalCents)}</span>
           </>}
         </>}
-        <strong>{offer ? "Monthly total" : <>{plan.name} · Monthly total</>}</strong>
+        <strong>{offer ? "Monthly total" : <>{plan?.name || "Plan"} · Monthly total</>}</strong>
         <strong>{teamSize > 0 ? total : "—"}</strong>
       </div>
       <h4>Order summary</h4>
-      <p><strong>{plan.name}</strong>{country && <> · {country}</>}</p>
+      <p><strong>{plan?.name || "Plan"}</strong>{country && <> · {country}</>}</p>
       <dl className="demo-summary" aria-live="polite">
         <div><dt>Requested users</dt><dd>{teamSize || "—"}</dd></div>
-        <div><dt>Users included</dt><dd>{plan.includedTeamSize}</dd></div>
+        <div><dt>Users included</dt><dd>{plan?.includedTeamSize ?? "—"}</dd></div>
         {offer && <>
           <div><dt>Monthly subscription</dt><dd>{usd(offer.monthlyBaseCents)}</dd></div>
           <div><dt>Inspection centre discount</dt><dd className="demo-invoice-discount">−{usd(offer.monthlyDiscountCents)}</dd></div>
         </>}
         {!offer && <>
-          {fairTradeDiscountCents > 0 ? <>
+          {(fairTradeDiscountCents ?? 0) > 0 ? <>
             <div><dt>Plan fee before discount</dt><dd>{usd(basePlanCents)}</dd></div>
             <div><dt>Fair Trade Auto discount · FTADC26</dt><dd className="demo-invoice-discount">−{usd(fairTradeDiscountCents)}</dd></div>
             <div><dt>Discounted plan fee</dt><dd>{usd(discountedBasePlanCents)}</dd></div>
@@ -56,12 +56,11 @@ export function DemoInvoice({ plan, country, teamSize, total, offer, basePlanCen
         <h4>Included roles</h4>
         <ul>{offer.roles.map(role => <li key={role}>{role}</li>)}</ul>
       </>}
-      <p className="fine">Demo invoice · no charge</p>
     </aside>
   );
 }
 
-export default function DemoSubscriptionDetails({ step, details, setDetails, team, setTeam, includedUsers, registrationCountry, offer, discountCode, setDiscountCode, discountMessage, onApplyDiscountCode, editing, onNext, onBack }) {
+export default function DemoSubscriptionDetails({ step, details, setDetails, team, setTeam, includedUsers, registrationCountry, offer, discountCode, setDiscountCode, discountMessage, editing, onNext, onBack }) {
   const id = useId();
   function update(field) {
     return event => setDetails(current => ({ ...current, [field]: event.target.value }));
@@ -130,16 +129,15 @@ export default function DemoSubscriptionDetails({ step, details, setDetails, tea
             <input type="number" inputMode="numeric" min="1" max={maxQuoteQuantity} step="1"
               value={team} onChange={event => setTeam(event.target.value)} aria-describedby={id} required />
           </label>
-          <small id={id}>Your plan includes {includedUsers} {includedUsers === 1 ? "user" : "users"}.</small>
+          <small id={id} className="demo-field-hint">Your plan includes {includedUsers} {includedUsers === 1 ? "user" : "users"}.</small>
           <div className="demo-discount-entry">
             <label htmlFor={id + "-fair-trade-code"}>Fair Trade Auto discount code
               <input id={id + "-fair-trade-code"} type="text" name="discountCode" value={discountCode}
                 onChange={event => setDiscountCode(event.target.value)} maxLength={32}
                 autoCapitalize="characters" autoComplete="off" placeholder="Enter code (sample: FTADC26)" />
             </label>
-            <button className="button outline" type="button" onClick={onApplyDiscountCode}>Apply code</button>
             {discountMessage && <p className="demo-discount-message" role="status">{discountMessage}</p>}
-            <small>For eligible Sri Lanka subscriptions. The discount is applied to the plan fee; additional-user charges remain separate.</small>
+            <small className="demo-field-hint">For eligible Sri Lanka subscriptions. The discount is applied to the plan fee; additional-user charges remain separate.</small>
           </div>
         </>
       ))}
